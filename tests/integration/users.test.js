@@ -7,15 +7,43 @@ describe("POST /users", () => {
     await resetDb();
   });
 
-  // TODO: Ülesanne — Loob uue kasutaja
-  test.todo("loob uue kasutaja");
+  test("loob uue kasutaja", async () => {
+    const res = await request(app)
+      .post("/users")
+      .send({ name: "Ada", email: "ada@test.com" });
 
-  // TODO: Ülesanne — Puuduv nimi tagastab 400
-  test.todo("tagastab 400 kui nimi puudub");
+    expect(res.statusCode).toBe(201);
+    expect(res.body).toHaveProperty("id");
+    expect(res.body.name).toBe("Ada");
+    expect(res.body.email).toBe("ada@test.com");
+  });
 
-  // TODO: Ülesanne — Puuduv email tagastab 400
-  test.todo("tagastab 400 kui email puudub");
+  test("tagastab 400 kui nimi puudub", async () => {
+    const res = await request(app)
+      .post("/users")
+      .send({ email: "ada@test.com" });
 
-  // TODO: Ülesanne — Duplikaat-email tagastab 400
-  test.todo("tagastab 400 kui email on juba kasutusel");
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty("error");
+  });
+
+  test("tagastab 400 kui email puudub", async () => {
+    const res = await request(app).post("/users").send({ name: "Ada" });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty("error");
+  });
+
+  test("tagastab 400 kui email on juba kasutusel", async () => {
+    await request(app)
+      .post("/users")
+      .send({ name: "Ada", email: "ada@test.com" });
+
+    const res = await request(app)
+      .post("/users")
+      .send({ name: "Bob", email: "ada@test.com" });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty("error");
+  });
 });

@@ -19,7 +19,6 @@ describe("BookingService", () => {
     bookingService = new BookingService(mockBookingRepo, mockWorkshopRepo);
   });
 
-  // Näide — see test on valmis
   test("loob broneeringu kui kohti on", async () => {
     // Arrange
     mockWorkshopRepo.findById.mockResolvedValue({
@@ -43,18 +42,78 @@ describe("BookingService", () => {
     expect(mockBookingRepo.createBooking).toHaveBeenCalled();
   });
 
-  // TODO: Ülesanne 1 — Workshop on täis
-  test.todo("viskab vea kui workshop on täis");
+  test("viskab vea kui workshop on täis", async () => {
+    mockWorkshopRepo.findById.mockResolvedValue({
+      id: 1,
+      title: "Testing",
+      capacity: 5,
+    });
+    mockBookingRepo.countBookings.mockResolvedValue(5);
+    mockBookingRepo.findByUserAndWorkshop.mockResolvedValue(null);
 
-  // TODO: Ülesanne 2 — Kasutaja on juba broneerinud
-  test.todo("viskab vea kui kasutaja on juba broneerinud");
+    await expect(bookingService.createBooking(1, 1)).rejects.toThrow(
+      "Workshop is full"
+    );
+  });
 
-  // TODO: Ülesanne 3 — Workshop ei eksisteeri
-  test.todo("viskab vea kui workshop ei eksisteeri");
+  test("viskab vea kui kasutaja on juba broneerinud", async () => {
+    mockWorkshopRepo.findById.mockResolvedValue({
+      id: 1,
+      title: "Testing",
+      capacity: 10,
+    });
+    mockBookingRepo.findByUserAndWorkshop.mockResolvedValue({
+      id: 1,
+      userId: 1,
+      workshopId: 1,
+    });
 
-  // TODO: Edasijõudnud — Kontrolli mock meetodite argumente
-  test.todo("kutsub createBooking õigete andmetega");
+    await expect(bookingService.createBooking(1, 1)).rejects.toThrow(
+      "User already booked this workshop"
+    );
+  });
 
-  // TODO: Edasijõudnud — Kontrolli, et createBooking EI kutsuta
-  test.todo("ei kutsu createBooking kui workshop on täis");
+  test("viskab vea kui workshop ei eksisteeri", async () => {
+    mockWorkshopRepo.findById.mockResolvedValue(null);
+
+    await expect(bookingService.createBooking(1, 1)).rejects.toThrow(
+      "Workshop not found"
+    );
+  });
+
+  test("kutsub createBooking õigete andmetega", async () => {
+    mockWorkshopRepo.findById.mockResolvedValue({
+      id: 1,
+      title: "Testing",
+      capacity: 10,
+    });
+    mockBookingRepo.countBookings.mockResolvedValue(0);
+    mockBookingRepo.findByUserAndWorkshop.mockResolvedValue(null);
+    mockBookingRepo.createBooking.mockResolvedValue({
+      id: 1,
+      userId: 1,
+      workshopId: 1,
+    });
+
+    await bookingService.createBooking(1, 1);
+
+    expect(mockBookingRepo.createBooking).toHaveBeenCalledWith({
+      userId: 1,
+      workshopId: 1,
+    });
+  });
+
+  test("ei kutsu createBooking kui workshop on täis", async () => {
+    mockWorkshopRepo.findById.mockResolvedValue({
+      id: 1,
+      title: "Testing",
+      capacity: 5,
+    });
+    mockBookingRepo.countBookings.mockResolvedValue(5);
+    mockBookingRepo.findByUserAndWorkshop.mockResolvedValue(null);
+
+    await expect(bookingService.createBooking(1, 1)).rejects.toThrow();
+
+    expect(mockBookingRepo.createBooking).not.toHaveBeenCalled();
+  });
 });

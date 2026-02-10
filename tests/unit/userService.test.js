@@ -13,11 +13,31 @@ describe("UserService", () => {
     userService = new UserService(mockUserRepo);
   });
 
-  // TODO: Ülesanne — Kasutaja loomine õnnestub
-  test.todo("loob kasutaja edukalt");
+  test("loob kasutaja edukalt", async () => {
+    mockUserRepo.create.mockResolvedValue({
+      id: 1,
+      name: "Ada",
+      email: "ada@test.com",
+    });
 
-  // TODO: Ülesanne — Puuduv nimi või email viskab vea
-  test.todo("viskab vea kui nimi puudub");
+    const result = await userService.createUser("Ada", "ada@test.com");
 
-  test.todo("viskab vea kui email puudub");
+    expect(result).toEqual({ id: 1, name: "Ada", email: "ada@test.com" });
+    expect(mockUserRepo.create).toHaveBeenCalledWith({
+      name: "Ada",
+      email: "ada@test.com",
+    });
+  });
+
+  test("viskab vea kui nimi puudub", async () => {
+    await expect(
+      userService.createUser(null, "ada@test.com")
+    ).rejects.toThrow("Name and email are required");
+  });
+
+  test("viskab vea kui email puudub", async () => {
+    await expect(userService.createUser("Ada", null)).rejects.toThrow(
+      "Name and email are required"
+    );
+  });
 });

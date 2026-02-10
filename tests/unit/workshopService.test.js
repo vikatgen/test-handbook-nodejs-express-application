@@ -13,11 +13,38 @@ describe("WorkshopService", () => {
     workshopService = new WorkshopService(mockWorkshopRepo);
   });
 
-  // TODO: Ülesanne — Workshop loomine õnnestub
-  test.todo("loob workshop'i edukalt");
+  test("loob workshop'i edukalt", async () => {
+    mockWorkshopRepo.create.mockResolvedValue({
+      id: 1,
+      title: "Node.js Testing",
+      capacity: 10,
+    });
 
-  // TODO: Ülesanne — Puuduv title või capacity viskab vea
-  test.todo("viskab vea kui title puudub");
+    const result = await workshopService.createWorkshop(
+      "Node.js Testing",
+      10
+    );
 
-  test.todo("viskab vea kui capacity puudub");
+    expect(result).toEqual({
+      id: 1,
+      title: "Node.js Testing",
+      capacity: 10,
+    });
+    expect(mockWorkshopRepo.create).toHaveBeenCalledWith({
+      title: "Node.js Testing",
+      capacity: 10,
+    });
+  });
+
+  test("viskab vea kui title puudub", async () => {
+    await expect(
+      workshopService.createWorkshop(null, 10)
+    ).rejects.toThrow("Title and capacity are required");
+  });
+
+  test("viskab vea kui capacity puudub", async () => {
+    await expect(
+      workshopService.createWorkshop("Testing", undefined)
+    ).rejects.toThrow("Title and capacity are required");
+  });
 });
