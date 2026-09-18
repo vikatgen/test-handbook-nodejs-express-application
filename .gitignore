@@ -1,3 +1,9 @@
 node_modules/
 dist/
 .idea
+solutions/
+coverage/
+.code-review-graph
+graphify-out
+.env
+.env.test
