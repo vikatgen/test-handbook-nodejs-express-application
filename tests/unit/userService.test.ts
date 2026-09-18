@@ -11,18 +11,42 @@ describe("UserService", () => {
   });
 
   describe("createUser() — loomine ja e-post", () => {
-    it.todo("loob kasutaja edukalt");
+    it("loob kasutaja edukalt", async () => {
+      // Seadista repository edukas vastus ja kontrolli loodud kasutajat.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("email normaliseeritakse enne otsingut ja salvestamist");
+    it("email normaliseeritakse enne otsingut ja salvestamist", async () => {
+      // Kasuta suurte tähtedega emaili ja kontrolli repositoryle edastatud väärtusi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("olemasolev email annab EMAIL_ALREADY_EXISTS");
+    it("olemasolev email annab EMAIL_ALREADY_EXISTS", async () => {
+      // Lase emaili otsingul leida olemasolev kasutaja ja kontrolli konfliktikoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 
   describe("createUser() — sisendi valideerimine", () => {
-    it.todo("viskab vea kui nimi puudub");
+    it("viskab vea kui nimi puudub", async () => {
+      // Kasuta tühja nime ja kontrolli VALIDATION_ERROR veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("viskab vea kui email puudub");
+    it("viskab vea kui email puudub", async () => {
+      // Kasuta tühja emaili ja kontrolli VALIDATION_ERROR veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("vigane email ei jõua repositorysse");
+    it("vigane email ei jõua repositorysse", async () => {
+      // Kontrolli INVALID_EMAIL veakoodi ja seda, et kasutajat ei salvestata.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 });

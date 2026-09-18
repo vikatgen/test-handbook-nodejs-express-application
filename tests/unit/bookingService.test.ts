@@ -38,18 +38,42 @@ describe("BookingService", () => {
   });
 
   describe("createBooking() — veajuhud", () => {
-    it.todo("viskab vea kui workshop on täis");
+    it("viskab vea kui workshop on täis", async () => {
+      // Valmista ette täis töötuba ja kontrolli WORKSHOP_FULL veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("viskab vea kui kasutaja on juba broneerinud");
+    it("viskab vea kui kasutaja on juba broneerinud", async () => {
+      // Lase repositoryl leida olemasolev broneering ja kontrolli ALREADY_BOOKED veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("viskab vea kui workshop ei eksisteeri");
+    it("viskab vea kui workshop ei eksisteeri", async () => {
+      // Lase töötoa otsingul tagastada null ja kontrolli WORKSHOP_NOT_FOUND veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("viskab vea kui kasutaja ei eksisteeri");
+    it("viskab vea kui kasutaja ei eksisteeri", async () => {
+      // Töötuba on olemas, kasutaja otsing tagastab null. Kontrolli USER_NOT_FOUND veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 
   describe("createBooking() — repository kutsed", () => {
-    it.todo("kutsub createBooking õigete andmetega");
+    it("kutsub createBooking õigete andmetega", async () => {
+      // Kontrolli, milliste userId ja workshopId väärtustega repository loomismeetodit kutsutakse.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("ei kutsu createBooking kui workshop on täis");
+    it("ei kutsu createBooking kui workshop on täis", async () => {
+      // Kontrolli nii keeldumise veakoodi kui ka seda, et repository loomismeetodit ei kutsuta.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 });

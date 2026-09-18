@@ -14,12 +14,24 @@ describe("WorkshopService", () => {
   });
 
   describe("createWorkshop() — loomine", () => {
-    it.todo("loob workshop'i edukalt");
+    it("loob workshop'i edukalt", async () => {
+      // Seadista repository edukas vastus ja kontrolli loodud töötuba.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 
   describe("createWorkshop() — sisendi valideerimine", () => {
-    it.todo("viskab vea kui title puudub");
+    it("viskab vea kui title puudub", async () => {
+      // Kasuta tühja pealkirja ja kontrolli VALIDATION_ERROR veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
 
-    it.todo("viskab vea kui capacity puudub");
+    it("viskab vea kui capacity puudub", async () => {
+      // Kontrolli puuduva mahutavuse korral INVALID_CAPACITY veakoodi.
+      // Arrange: valmista andmed ette. Act: käivita tegevus. Assert: kontrolli tulemust.
+      expect.fail("Test on kirjutamata: asenda see rida testi teostuse ja kontrollidega.");
+    });
   });
 });
