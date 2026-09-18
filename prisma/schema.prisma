@@ -21,6 +21,7 @@ model Workshop {
   bookings Booking[]
 }
 
+// All booking writes lock the Workshop row in a transaction before checking capacity.
 model Booking {
   id         Int      @id @default(autoincrement())
   user       User     @relation(fields: [userId], references: [id])
