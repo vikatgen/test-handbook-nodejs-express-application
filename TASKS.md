@@ -1,96 +1,88 @@
-# Workshop ülesanded
+# Töötuba: broneerimise API testimine
 
-## Faas 1: Projekti tundmaõppimine
+## Eesmärk ja eeldused
 
-1. Käivita rakendus (`npm run dev`)
-2. Tee käsitsi API päringuid Swagger UI-st (`http://localhost:3000/docs`) või cURL-iga
-3. Uuri koodi struktuuri — kuidas Route → Controller → Service → Repository töötab
-4. Käivita olemasolevad testid (`npm test`)
+Õpid tõendama API ärireeglite toimimist Vitesti ühiktestide ning Supertesti integratsioonitestidega. API on valmis; sinu ülesanne on kirjutada testid, mis tuvastaksid ka vigase käitumise.
 
----
+Eeldame JavaScripti asünkroonsete funktsioonide, HTTP ja lihtsate TypeScripti tüüpide tundmist. Soovituslik maht: 3 × 45 minutit; samaaegsuse testid on edasijõudnute laiendus. Keskkonna seadistus on [README-s](README.md).
 
-## Faas 2: Unit testid — Service kihi testimine
+```bash
+npm run migrate:test
+npm test
+```
 
-### 2.1 Baastase: BookingService testid
+Alguses läbib kaks valmis näidet ning 46 `it()` ülesannet ebaõnnestuvad tahtlikult teatega „Test on kirjutamata”. See on oodatud algseis: õpilane muudab ülesanded ükshaaval sisulisteks läbivateks testideks. Rakenduse ärireeglid on juba teostatud.
 
-Loo fail `tests/unit/bookingService.test.js`.
+## 1. Jälgi päringu teekonda
 
-Näide on juba ette antud ("loob broneeringu kui kohti on"). Kirjuta järgmised testid:
+Käivita `npm run dev` ja loo Swaggeris (`http://localhost:3000/docs/`) kasutaja, töötuba ning broneering. Proovi sama broneeringut uuesti.
 
-1. **Workshop on täis** → peaks viskama vea "Workshop is full"
-2. **Kasutaja on juba broneerinud** → peaks viskama vea "User already booked this workshop"
-3. **Workshop ei eksisteeri** → peaks viskama vea "Workshop not found"
+Jälgi koodi kaustas `src/modules/bookings/`: `interface/bookingRoutes.ts` → `interface/BookingController.ts` → `application/BookingService.ts` → `infrastructure/PrismaBookingRepository.ts`. Sõltuvused seob `src/composition/container.ts`.
 
-### 2.2 Kesktase: UserService ja WorkshopService testid
+Selgita, miks teenus ei vaja HTTP päringuobjekti ega Prisma klienti.
 
-**UserService** (`tests/unit/userService.test.js`):
-- Kasutaja loomine õnnestub
-- Puuduv nimi või email viskab vea
+## 2. Ühiktestid: ärireeglid ilma andmebaasita
 
-**WorkshopService** (`tests/unit/workshopService.test.js`):
-- Workshop loomine õnnestub
-- Puuduv title või capacity viskab vea
+Alusta valmis näitest `tests/unit/bookingService.test.ts`. Säilita `beforeEach` sees värsked, portide järgi tüübitud mockid. Kasuta Vitesti nimelisi importe ja `vi.fn()` funktsioone. Vali üks `it()` test ja asenda selle `expect.fail(...)` rida päris testi teostusega, järgides Arrange–Act–Assert struktuuri. Iga testi kommentaar kirjeldab vajalikku kontrolli. Ainult vearea kustutamine jätaks tühja testi, mis ei tõenda midagi.
 
-### 2.3 Edasijõudnud: Mock meetodite kontroll
+`BookingService` saab neli sõltuvust: broneeringute repository, töötoa otsing, kasutaja otsing ja transaktsiooniport. Näite transaktsioonimock käivitab callback'i mock-repositoryga: ühiktest ei vaja lukustamiseks PostgreSQL-i. Lukustuse tegelikku toimimist kontrollitakse integratsioonitestis.
 
-- Kontrolli, et `createBooking` kutsutakse õigete argumentidega
-- Kontrolli, et `createBooking` EI kutsuta, kui workshop on täis
+Kirjuta testid:
 
----
+1. Olematu töötuba → `WORKSHOP_NOT_FOUND`; olematu kasutaja → `USER_NOT_FOUND`.
+2. Täis töötuba → `WORKSHOP_FULL`; loomismeetodit ei kutsuta.
+3. Olemasolev broneering → `ALREADY_BOOKED`, ka täis töötoa korral.
+4. Õnnestunud broneering edastab õiged `userId` ja `workshopId` väärtused.
+5. `UserService`: kasutaja loomine, puuduv nimi/email, vigane email, normaliseerimine ja duplikaat.
+6. `WorkshopService`: töötoa loomine, puuduv pealkiri ja vigane mahutavus. Lisa ka broneeringute arvu mock, mida konstruktor vajab.
 
-## Faas 3: Integratsioonitestid — API testimine
+Kontrolli veakoodi näiteks `rejects.toMatchObject({ code: "WORKSHOP_FULL" })` abil. Veateate sõnastus pole API stabiilne leping.
 
-### 3.1 Baastase: GET /health
+```bash
+npm run test:unit
+npm test -- tests/unit/bookingService.test.ts
+npm test -- tests/unit/userService.test.ts -t "loob kasutaja edukalt"
+```
 
-Fail `tests/integration/health.test.js` on juba olemas näitena.
+## 3. Integratsioonitestid: HTTP ja päris testiandmebaas
 
-### 3.2 Baastase: POST /users
+Valmis näide on `tests/integration/health.test.ts`. Täida `users.test.ts`, `workshops.test.ts` ja `bookings.test.ts` ülesanded. Kasuta `import { testApp as app } from "../helpers/testApp.js"` ning `beforeEach(resetDb)`; abifail käivitab ja sulgeb testi HTTP-serveri automaatselt. See seob serveri aadressiga `127.0.0.1`, et vältida teiste kohalike teenustega pordikonflikte.
 
-Loo fail `tests/integration/users.test.js`:
+| Ressurss | Kontrollitav käitumine |
+|---|---|
+| Kasutajad | Loomine 201; vigane email 400 `INVALID_EMAIL`; sama email sõltumata tõstust 409 `EMAIL_ALREADY_EXISTS`; nimekiri ja üksikkirje |
+| Töötoad | Loomine 201; mahutavus `0`, negatiivne, murdarv, string, `null` või puuduv → 400 `INVALID_CAPACITY`; nimekirjas ja üksikkirjel õige `availableSpots` |
+| Broneeringud | Loomine 201; olematu töötuba/kasutaja 404; täis töötuba või duplikaat 409; nimekiri ja üksikkirje; `userId` järgi filtreerimine |
+| ID-d | Vigased ID-d, sh `0`, `-1`, `abc` ja murdarv → 400 `INVALID_ID`; korrektne, kuid puuduv ID → vastava ressursi 404 kood |
+| Veavastused | `{ error: { code, message } }`; kontrolli staatust ja `error.code` koos |
 
-1. Loob uue kasutaja → 201
-2. Puuduv nimi → 400
-3. Puuduv email → 400
-4. Duplikaat-email → 400
+Topeltbroneeringu testi esimene broneering peab päriselt õnnestuma: kontrolli selle `201` vastust. Ära kasuta `capacity: 0`, sest see on vigane sisend. Täis töötoa jaoks loo üks koht ja täida see enne teise kasutaja katset.
 
-### 3.3 Kesktase: POST /workshops
+```bash
+npm test -- tests/integration
+npm run typecheck
+```
 
-Loo fail `tests/integration/workshops.test.js`:
+## 4. Laiendus: samaaegsed päringud
 
-1. Workshop loomine (happy path) → 201
-2. Puuduv title → 400
+Loo kaks erinevat kasutajat ja ühe kohaga töötuba. Saada kaks broneerimispäringut `Promise.all` abil.
 
-### 3.4 Kesktase: POST /bookings
+Kontrolli kõiki kolme tulemust: staatused on järjestusest sõltumatult `[201, 409]`, keeldumise kood on `WORKSHOP_FULL` ning andmebaasi jõudis ainult üks broneering. Õnnestuva kasutaja järjekord pole määratud.
 
-Loo fail `tests/integration/bookings.test.js`:
+Integratsioonitestide failid peavad jääma järjestikku käivitatuks; ühe testi sees olevad paralleelsed päringud on tahtlikud.
 
-1. Broneering õnnestub (happy path) → 201
-2. Workshop on täis → 409
-3. Topeltbroneering (sama kasutaja, sama workshop) → 409
-4. Olematu workshop → 404
+## Hindamine ja valmisolek
 
-### 3.5 Edasijõudnud: Vigade struktuuri kontroll
+| Tase | Tõend |
+|---|---|
+| Baas | Kasutaja ja broneeringu õnnestumise ning vähemalt ühe veajuhtumi test; testiandmed puhastatakse |
+| Kesk | Kõigi kolme teenuse ühiktestid; GET-päringud ja valideerimisvead; stabiilsete veakoodide kontroll |
+| Edasijõudnud | Mock-kutsete kontroll ja samaaegsuse test koos salvestatud tulemuse kontrolliga |
 
-- Kõik veavastused sisaldavad `error` välja
+Valitud taseme testid peavad läbima ja `npm run typecheck` peab olema veatu. Põhjenda vähemalt ühe testi puhul, millise rakendusvea see avastaks. Ära kasuta ülesande läbimiseks tühja testi, `.skip()`-i ega `.todo()`-d. Läbiv test peab tegevuse päriselt käivitama ja oodatavat tulemust kontrollima.
 
-### 3.6 Edasijõudnud: Konkurentsuse test
+<details><summary>Vihje: test läbib vale põhjuse tõttu</summary>
+Kontrolli ettevalmistavate POST-päringute staatuseid. Kui esimene broneering ebaõnnestus, ei kontrolli teine päring topeltbroneeringut. Sama HTTP staatus võib tähendada mitut erinevat äriviga.
+</details>
 
-- Kaks paralleelset päringut, 1 koht → üks õnnestub (201), teine ebaõnnestub (409)
-
----
-
-## Faas 4: Laiendus (kui aega jääb üle)
-
-- Lisa `GET /workshops` endpoint
-- Kirjuta sellele integratsioontest
-- Lisa Swagger dokumentatsiooni
-
----
-
-## Hindamiskriteeriumid
-
-| Tase | Nõuded |
-|------|--------|
-| **Baas** | GET /health test, POST /users happy path + veacase, POST /bookings happy path, `beforeEach` puhastab andmebaasi |
-| **Kesk** | POST /workshops testid, POST /bookings veacased (täis, duplikaat, olematu), Unit testid service kihile |
-| **Edasijõudnud** | Mock meetodite kontroll, vigade struktuuri valideerimine, konkurentsuse test |
+Mõtesta: miks ühiktesti transaktsioonimock ei tõenda andmebaasiluku toimimist? Miks ei tohi üks testifail puhastada teise poolelioleva testi andmeid?

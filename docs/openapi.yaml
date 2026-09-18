@@ -1,28 +1,29 @@
 openapi: 3.0.0
 info:
-  title: Workshop Booking API
-  version: 1.0.0
-  description: API for booking workshops
-
+  title: 'Workshop Booking API'
+  version: 2.0.0
+  description: 'Public API for learning backend testing with Vitest and Supertest. No authentication. Resources support creation and reading only.'
 paths:
   /health:
     get:
-      summary: Health check
+      summary: 'Health check'
       responses:
-        "200":
-          description: Server is running
+        '200':
+          description: 'Server is running'
           content:
             application/json:
               schema:
                 type: object
+                required:
+                  - status
                 properties:
                   status:
                     type: string
-                    example: ok
-
+                    enum:
+                      - ok
   /users:
     post:
-      summary: Create a new user
+      summary: 'Create user'
       requestBody:
         required: true
         content:
@@ -35,27 +36,158 @@ paths:
               properties:
                 name:
                   type: string
-                  example: Ada
+                  minLength: 1
+                  description: 'Non-blank name; trimmed before storage'
                 email:
                   type: string
-                  example: ada@test.com
+                  format: email
       responses:
-        "201":
-          description: User created
+        '201':
+          description: 'User created'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
-        "400":
-          description: Validation error
+                $ref: '#/components/schemas/User'
+        '400':
+          description: 'Invalid JSON or input'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-
+                $ref: '#/components/schemas/Error'
+              examples:
+                VALIDATION_ERROR:
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: 'Human-readable explanation'
+                INVALID_EMAIL:
+                  value:
+                    error:
+                      code: INVALID_EMAIL
+                      message: 'Human-readable explanation'
+                INVALID_JSON:
+                  value:
+                    error:
+                      code: INVALID_JSON
+                      message: 'Human-readable explanation'
+        '409':
+          description: 'Resource conflict'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                EMAIL_ALREADY_EXISTS:
+                  value:
+                    error:
+                      code: EMAIL_ALREADY_EXISTS
+                      message: 'Human-readable explanation'
+        '413':
+          description: 'Request body exceeds JSON limit'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+    get:
+      summary: 'List users'
+      responses:
+        '200':
+          description: 'Matching resources, or [] when empty'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+  '/users/{id}':
+    get:
+      summary: 'Get user by ID'
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          description: 'Positive 32-bit integer ID'
+      responses:
+        '200':
+          description: 'Resource found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: 'Malformed ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_ID:
+                  value:
+                    error:
+                      code: INVALID_ID
+                      message: 'Human-readable explanation'
+        '404':
+          description: 'Resource not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                USER_NOT_FOUND:
+                  value:
+                    error:
+                      code: USER_NOT_FOUND
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
   /workshops:
     post:
-      summary: Create a new workshop
+      summary: 'Create workshop'
       requestBody:
         required: true
         content:
@@ -68,27 +200,147 @@ paths:
               properties:
                 title:
                   type: string
-                  example: Node.js Testing
+                  minLength: 1
+                  description: 'Non-blank title; trimmed before storage'
                 capacity:
                   type: integer
-                  example: 10
+                  minimum: 1
+                  maximum: 2147483647
       responses:
-        "201":
-          description: Workshop created
+        '201':
+          description: 'Workshop created'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Workshop"
-        "400":
-          description: Validation error
+                $ref: '#/components/schemas/Workshop'
+        '400':
+          description: 'Invalid JSON or input'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-
+                $ref: '#/components/schemas/Error'
+              examples:
+                VALIDATION_ERROR:
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: 'Human-readable explanation'
+                INVALID_CAPACITY:
+                  value:
+                    error:
+                      code: INVALID_CAPACITY
+                      message: 'Human-readable explanation'
+                INVALID_JSON:
+                  value:
+                    error:
+                      code: INVALID_JSON
+                      message: 'Human-readable explanation'
+        '413':
+          description: 'Request body exceeds JSON limit'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+    get:
+      summary: 'List workshops'
+      responses:
+        '200':
+          description: 'Matching resources, or [] when empty'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkshopAvailability'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+  '/workshops/{id}':
+    get:
+      summary: 'Get workshop by ID'
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          description: 'Positive 32-bit integer ID'
+      responses:
+        '200':
+          description: 'Resource found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopAvailability'
+        '400':
+          description: 'Malformed ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_ID:
+                  value:
+                    error:
+                      code: INVALID_ID
+                      message: 'Human-readable explanation'
+        '404':
+          description: 'Resource not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                WORKSHOP_NOT_FOUND:
+                  value:
+                    error:
+                      code: WORKSHOP_NOT_FOUND
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
   /bookings:
     post:
-      summary: Create a new booking
+      summary: 'Create booking'
       requestBody:
         required: true
         content:
@@ -101,70 +353,306 @@ paths:
               properties:
                 userId:
                   type: integer
-                  example: 1
+                  minimum: 1
+                  maximum: 2147483647
                 workshopId:
                   type: integer
-                  example: 1
+                  minimum: 1
+                  maximum: 2147483647
       responses:
-        "201":
-          description: Booking created
+        '201':
+          description: 'Booking created'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Booking"
-        "400":
-          description: Validation error
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: 'Invalid JSON or input'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Workshop not found
+                $ref: '#/components/schemas/Error'
+              examples:
+                VALIDATION_ERROR:
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: 'Human-readable explanation'
+                INVALID_ID:
+                  value:
+                    error:
+                      code: INVALID_ID
+                      message: 'Human-readable explanation'
+                INVALID_JSON:
+                  value:
+                    error:
+                      code: INVALID_JSON
+                      message: 'Human-readable explanation'
+        '404':
+          description: 'Workshop or user not found'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Workshop full or duplicate booking
+                $ref: '#/components/schemas/Error'
+              examples:
+                WORKSHOP_NOT_FOUND:
+                  value:
+                    error:
+                      code: WORKSHOP_NOT_FOUND
+                      message: 'Human-readable explanation'
+                USER_NOT_FOUND:
+                  value:
+                    error:
+                      code: USER_NOT_FOUND
+                      message: 'Human-readable explanation'
+        '409':
+          description: 'Resource conflict'
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-
+                $ref: '#/components/schemas/Error'
+              examples:
+                ALREADY_BOOKED:
+                  value:
+                    error:
+                      code: ALREADY_BOOKED
+                      message: 'Human-readable explanation'
+                WORKSHOP_FULL:
+                  value:
+                    error:
+                      code: WORKSHOP_FULL
+                      message: 'Human-readable explanation'
+        '413':
+          description: 'Request body exceeds JSON limit'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                PAYLOAD_TOO_LARGE:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+      description: 'Checks workshop, then user existence. Under a workshop row lock, checks duplicate before capacity. ALREADY_BOOKED takes precedence over WORKSHOP_FULL. Concurrent requests cannot exceed capacity.'
+    get:
+      summary: 'List bookings'
+      responses:
+        '200':
+          description: 'Matching resources, or [] when empty'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '400':
+          description: 'Invalid filter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_ID:
+                  value:
+                    error:
+                      code: INVALID_ID
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
+      parameters:
+        -
+          name: userId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          description: 'Optional positive integer filter. When both are supplied they are combined with AND. Empty, repeated and malformed values are rejected.'
+        -
+          name: workshopId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          description: 'Optional positive integer filter. When both are supplied they are combined with AND. Empty, repeated and malformed values are rejected.'
+  '/bookings/{id}':
+    get:
+      summary: 'Get booking by ID'
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          description: 'Positive 32-bit integer ID'
+      responses:
+        '200':
+          description: 'Resource found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: 'Malformed ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_ID:
+                  value:
+                    error:
+                      code: INVALID_ID
+                      message: 'Human-readable explanation'
+        '404':
+          description: 'Resource not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                BOOKING_NOT_FOUND:
+                  value:
+                    error:
+                      code: BOOKING_NOT_FOUND
+                      message: 'Human-readable explanation'
+        '500':
+          description: 'Unexpected server error'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INTERNAL_ERROR:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: 'Human-readable explanation'
 components:
   schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - INVALID_EMAIL
+                - INVALID_CAPACITY
+                - INVALID_ID
+                - INVALID_JSON
+                - PAYLOAD_TOO_LARGE
+                - USER_NOT_FOUND
+                - WORKSHOP_NOT_FOUND
+                - BOOKING_NOT_FOUND
+                - EMAIL_ALREADY_EXISTS
+                - ALREADY_BOOKED
+                - WORKSHOP_FULL
+                - ROUTE_NOT_FOUND
+                - INTERNAL_ERROR
+            message:
+              type: string
+              description: 'Informational text; tests should assert the stable code.'
     User:
       type: object
+      required:
+        - id
+        - name
+        - email
       properties:
         id:
           type: integer
+          minimum: 1
+          maximum: 2147483647
         name:
           type: string
         email:
           type: string
-
+          format: email
+          description: 'Trimmed, lowercase email; lookup and uniqueness are case-insensitive.'
     Workshop:
       type: object
+      required:
+        - id
+        - title
+        - capacity
       properties:
         id:
           type: integer
+          minimum: 1
+          maximum: 2147483647
         title:
           type: string
         capacity:
           type: integer
-
+          minimum: 1
+          maximum: 2147483647
+    WorkshopAvailability:
+      allOf:
+        -
+          $ref: '#/components/schemas/Workshop'
+        -
+          type: object
+          required:
+            - availableSpots
+          properties:
+            availableSpots:
+              type: integer
+              minimum: 0
+              description: 'Capacity minus the number of bookings'
     Booking:
       type: object
+      required:
+        - id
+        - userId
+        - workshopId
       properties:
         id:
           type: integer
+          minimum: 1
+          maximum: 2147483647
         userId:
           type: integer
+          minimum: 1
+          maximum: 2147483647
         workshopId:
           type: integer
-
-    Error:
-      type: object
-      properties:
-        error:
-          type: string
+          minimum: 1
+          maximum: 2147483647
